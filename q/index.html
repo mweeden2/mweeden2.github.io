@@ -4,38 +4,51 @@
 
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>Secret Santa</title>
     <meta name="description" content="A Secret Santa name distributer">
     <meta name="author" content="matt">
 
     <link rel="stylesheet" href="style.css">
-
 </head>
 
 <body>
-    <!-- <script src="scripts.js"></script> -->
+    <main>
+        <div id="result" hidden>
+            <h3>You are</h3>
+            <h2 id="name"></h2>
+            <h3>secret santa.</h3>
+        </div>
 
-    <h3>You are</h3>
-    <h2 hidden=true id=fc715b3b-72cd-448a-b48e-6974ebf84d2e>John's</h2>
-    <h2 hidden=true id=a8b91338-912e-4743-997a-42876b6e1dfa>Stephanie's</h2>
-    <h2 hidden=true id=59cf22ed-10f5-45ec-b7d8-a66855430d7a>Victoria's</h2>
-    <h2 hidden=true id=3d46c7f9-76e7-470a-9081-ea6dc5e445c4>Matt's</h2>
-    <h2 hidden=true id=e6b9ce72-27e2-42a8-abc3-d9d102846868>Katherine's</h2>
-    <h2 hidden=true id=7c582bdb-7e59-464d-8936-a72f9f8f7ccc>Ian's</h2>
-    <h3>secret santa.</h3>
+        <p id="error" hidden>This link doesn't look right. Ask Matt for a new one.</p>
 
-    <br>
-    <img src="ss.png">
+        <img src="ss.png" alt="Doodle of a masked Santa">
+    </main>
 
     <script>
-        var url_string = window.location.href; //window.location.href
-        var url = new URL(url_string);
-        var c = url.searchParams.get("q");
-        console.log(c);
-        document.getElementById(c).hidden = false;
-    </script>
+        function decodeName(s) {
+            s = s.replace(/-/g, "+").replace(/_/g, "/");
+            while (s.length % 4) s += "=";
+            var bytes = Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); });
+            return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+        }
 
+        function show() {
+            var name = null;
+            try {
+                name = decodeName(window.location.hash.slice(1));
+            } catch (e) { }
+
+            var ok = !!name && name.trim().length > 0;
+            if (ok) document.getElementById("name").textContent = name + "'s";
+            document.getElementById("result").hidden = !ok;
+            document.getElementById("error").hidden = ok;
+        }
+
+        show();
+        window.addEventListener("hashchange", show);
+    </script>
 </body>
 
 </html>
